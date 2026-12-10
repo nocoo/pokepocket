@@ -3,7 +3,7 @@ import path from 'node:path';
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 
-const BASE_CI_SHA = '9933a7461a312cfaac526ccc5907357a7e3f669a';
+const BASE_CI_SHA = '88a1b548af2b2243e4e5a6b0e9f083868a2f746f';
 
 describe('quality and pipeline workflows policy', () => {
   const pipelinePath = path.resolve(process.cwd(), '.github/workflows/pipeline.yml');
