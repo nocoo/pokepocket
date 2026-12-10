@@ -79,7 +79,7 @@ Preview uses port 17047 and retains production Access verification, returning 40
 
 ### Hosting and access
 
-The current deployment is defined in [wrangler.jsonc](../wrangler.jsonc) and the [Worker entry point](../worker/index.ts). Pages, images, WASM, and game APIs pass through Worker verification. `GET /api/live` is the only public API and returns only status and version. The production Worker does not serve ROM routes or provide server-side emulation, a save database, or ROM storage.
+The current deployment is defined in [cloudflare.config.ts](../cloudflare.config.ts) and the [Worker entry point](../worker/index.ts). Pages, images, WASM, and game APIs pass through Worker verification. `GET /api/live` is the only public API and returns only status and version. The production Worker does not serve ROM routes or provide server-side emulation, a save database, or ROM storage.
 
 The Access issuer and team check are fixed to `nocoo` in code; environment variables alone cannot move the app to another team. Self-hosting requires updating these settings, the domain, and the Access audience, with an access policy covering the whole site. The current configuration disables `workers.dev` and preview hostnames.
 

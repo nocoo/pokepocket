@@ -53,7 +53,7 @@ export function checkTrackedFiles(root, violations = new Set()) {
 
 export async function checkNoRoms(options = {}) {
   const root = options.root ?? fileURLToPath(new URL('../', import.meta.url));
-  const directories = options.directories ?? ['public', 'dist'];
+  const directories = options.directories ?? ['public', '.cloudflare/output'];
   const violations = new Set();
 
   for (const directory of directories) {

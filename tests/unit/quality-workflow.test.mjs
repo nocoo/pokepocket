@@ -63,7 +63,7 @@ describe('quality and pipeline workflows policy', () => {
         'p1-package',
         'z1-gate',
       ]);
-      expect(slotsText).toContain('npm run cf:typegen -- --check');
+      expect(slotsText).toContain('npm run cf:typegen && npm run typecheck');
       expect(slotsText).toContain('npm run typecheck');
       expect(slotsText).toContain('npm run lint');
       expect(slotsText).toContain('npm run quality:l1');
@@ -71,7 +71,7 @@ describe('quality and pipeline workflows policy', () => {
       expect(slotsText).toContain('npm run test:http');
       expect(slotsText).toContain('npm run build');
       expect(slotsText).toContain('bun run test:e2e');
-      expect(slotsText).toContain('wrangler deploy --dry-run -c dist/pokepocket/wrangler.json');
+      expect(slotsText).toContain('bunx cf deploy --prebuilt --dry-run');
 
       expect(slotsYaml.jobs['l2-runtime'].needs).toEqual(['b1-build']);
       expect(slotsYaml.jobs['l4-e2e'].needs).toEqual(['b1-build']);

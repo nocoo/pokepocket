@@ -30,7 +30,7 @@ export async function checkPortAvailable(port, host = DEFAULT_L2_HOST) {
 
 export async function createProductionRuntime(options = {}) {
   const root = options.root ?? process.cwd();
-  const buildDir = options.buildDir ?? path.join(root, 'dist/pokepocket');
+  const buildDir = options.buildDir ?? path.join(root, '.cloudflare/output/v1/workers/default');
   const host = options.host ?? DEFAULT_L2_HOST;
   const port = options.port ?? DEFAULT_L2_PORT;
   const miniflareCtor = options.Miniflare ?? Miniflare;
@@ -45,17 +45,22 @@ export async function createProductionRuntime(options = {}) {
     );
   }
 
-  const wranglerConfig = JSON.parse(await readFile(path.join(buildDir, 'wrangler.json'), 'utf8'));
-  const workerScript = await readFile(path.join(buildDir, 'index.js'), 'utf8');
+  const workerConfig = JSON.parse(
+    await readFile(path.join(buildDir, 'worker.config.json'), 'utf8'),
+  );
+  const workerScript = await readFile(path.join(buildDir, 'bundle/index.js'), 'utf8');
+  const accessTeam = workerConfig.env?.ACCESS_TEAM?.value;
+  const accessAud = workerConfig.env?.ACCESS_AUD?.value;
+  const assetsDir = path.join(buildDir, 'assets');
 
-  if (!wranglerConfig.vars?.ACCESS_TEAM) {
+  if (!accessTeam) {
     throw new Error('Production config missing required ACCESS_TEAM');
   }
-  if (!wranglerConfig.vars?.ACCESS_AUD) {
+  if (!accessAud) {
     throw new Error('Production config missing required ACCESS_AUD');
   }
-  if (!wranglerConfig.assets?.directory) {
-    throw new Error('Production config missing required assets.directory');
+  if (!workerConfig.assets) {
+    throw new Error('Production config missing required assets');
   }
 
   const keyPair = await generateKeyPair('RS256', { extractable: true });
@@ -129,24 +134,24 @@ export async function createProductionRuntime(options = {}) {
         {
           config: {
             name: 'pokepocket-production-l2',
-            compatibilityDate: wranglerConfig.compatibility_date,
-            compatibilityFlags: wranglerConfig.compatibility_flags,
+            compatibilityDate: workerConfig.compatibilityDate,
+            compatibilityFlags: workerConfig.compatibilityFlags,
             manifest: {
               mainModule: 'index.js',
-              modulesRoot: buildDir,
+              modulesRoot: path.join(buildDir, 'bundle'),
               modules: {
                 'index.js': { type: 'esm', contents: workerScript },
               },
             },
             env: {
-              ACCESS_TEAM: { type: 'text', value: wranglerConfig.vars.ACCESS_TEAM },
-              ACCESS_AUD: { type: 'text', value: wranglerConfig.vars.ACCESS_AUD },
+              ACCESS_TEAM: { type: 'text', value: accessTeam },
+              ACCESS_AUD: { type: 'text', value: accessAud },
               ASSETS: { type: 'assets' },
             },
             assets: {
-              directory: path.resolve(buildDir, wranglerConfig.assets.directory),
-              notFoundHandling: wranglerConfig.assets.not_found_handling,
-              runWorkerFirst: wranglerConfig.assets.run_worker_first,
+              directory: assetsDir,
+              notFoundHandling: workerConfig.assets.notFoundHandling,
+              runWorkerFirst: workerConfig.assets.runWorkerFirst,
               hasUserWorker: true,
             },
           },
@@ -189,7 +194,7 @@ export async function createProductionRuntime(options = {}) {
           jwt.setIssuer('https://nocoo.cloudflareaccess.com');
         }
         if (!('aud' in claims)) {
-          jwt.setAudience(wranglerConfig.vars.ACCESS_AUD);
+          jwt.setAudience(accessAud);
         }
       }
       return jwt.sign(options.key ?? keyPair.privateKey);
@@ -208,7 +213,7 @@ export async function createProductionRuntime(options = {}) {
       privateKey: keyPair.privateKey,
       publicKey: keyPair.publicKey,
       jwk,
-      wranglerConfig,
+      workerConfig,
     };
   } catch (initialError) {
     try {

@@ -29,34 +29,37 @@ describe('production-runtime policy and contracts', () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'mock-build-fixture-'));
     cleanups.push(() => rm(dir, { recursive: true, force: true }));
 
-    const wranglerConfig = {
-      compatibility_date: '2026-09-05',
-      compatibility_flags: ['nodejs_compat'],
-      vars: {
-        ACCESS_TEAM: 'nocoo',
-        ACCESS_AUD: 'mock-access-aud-12345',
-        ...(overrides.vars || {}),
+    const workerConfig = {
+      compatibilityDate: '2026-09-05',
+      compatibilityFlags: ['nodejs_compat'],
+      env: {
+        ACCESS_TEAM: { type: 'text', value: overrides.vars?.ACCESS_TEAM ?? 'nocoo' },
+        ACCESS_AUD: { type: 'text', value: overrides.vars?.ACCESS_AUD ?? 'mock-access-aud-12345' },
+        ASSETS: { type: 'assets' },
       },
       assets: {
-        directory: '../assets',
-        not_found_handling: 'single-page-application',
+        notFoundHandling: 'single-page-application',
         runWorkerFirst: true,
         ...(overrides.assets || {}),
       },
     };
 
     if (overrides.omitAccessTeam) {
-      delete wranglerConfig.vars.ACCESS_TEAM;
+      delete workerConfig.env.ACCESS_TEAM;
     }
     if (overrides.omitAccessAud) {
-      delete wranglerConfig.vars.ACCESS_AUD;
+      delete workerConfig.env.ACCESS_AUD;
     }
-    if (overrides.omitAssetsDirectory) {
-      delete wranglerConfig.assets.directory;
+    if (overrides.omitAssets) {
+      delete workerConfig.assets;
     }
 
-    await writeFile(path.join(dir, 'wrangler.json'), JSON.stringify(wranglerConfig));
-    await writeFile(path.join(dir, 'index.js'), overrides.workerScript || 'export default {};');
+    await mkdir(path.join(dir, 'bundle'), { recursive: true });
+    await writeFile(path.join(dir, 'worker.config.json'), JSON.stringify(workerConfig));
+    await writeFile(
+      path.join(dir, 'bundle/index.js'),
+      overrides.workerScript || 'export default {};',
+    );
     await mkdir(path.join(dir, 'assets'), { recursive: true });
 
     return dir;
@@ -117,9 +120,9 @@ describe('production-runtime policy and contracts', () => {
       'missing required ACCESS_AUD',
     );
 
-    const missingAssetsDir = await createMockBuildFixture({ omitAssetsDirectory: true });
+    const missingAssetsDir = await createMockBuildFixture({ omitAssets: true });
     await expect(createProductionRuntime({ buildDir: missingAssetsDir, port: 0 })).rejects.toThrow(
-      'missing required assets.directory',
+      'missing required assets',
     );
   });
 
@@ -390,7 +393,7 @@ describe('production-runtime policy and contracts', () => {
       expect(defaultHeader.kid).toBe(runtime.jwk.kid);
       expect(defaultPayload.sub).toBe('test-user');
       expect(defaultPayload.iss).toBe('https://nocoo.cloudflareaccess.com');
-      expect(defaultPayload.aud).toBe(runtime.wranglerConfig.vars.ACCESS_AUD);
+      expect(defaultPayload.aud).toBe(runtime.workerConfig.env.ACCESS_AUD.value);
       expect(typeof defaultPayload.iat).toBe('number');
       expect(typeof defaultPayload.exp).toBe('number');
       expect(defaultPayload.exp).toBeGreaterThan(defaultPayload.iat);

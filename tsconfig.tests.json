@@ -4,5 +4,5 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tests.tsbuildinfo",
     "types": ["node", "vite/client"]
   },
-  "include": ["tests", "worker", "worker-configuration.d.ts"]
+  "include": ["tests", "worker", ".cloudflare/types/index.d.ts"]
 }

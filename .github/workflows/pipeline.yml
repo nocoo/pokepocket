@@ -34,13 +34,13 @@ jobs:
       runtime-version: '1.4.0'
       node-version: '26.12.1'
       install-policy: 'project'
-      artifact-name: dist-${{ github.sha }}
-      artifact-path: dist
-      wrangler-config: dist/pokepocket/wrangler.json
+      artifact-name: cf-output-${{ github.sha }}
+      artifact-path: .cloudflare/output
+      deploy-cli: cf
+      cf-version: '1.0.0'
       environment: production
       concurrency-group: deploy-pokepocket-production
       timeout-minutes: 15
-      auto-rollback: true
       verify-command: 'bun run verify:release'
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

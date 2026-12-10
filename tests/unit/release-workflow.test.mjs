@@ -29,9 +29,11 @@ describe('pipeline deploy workflow definition and contract', () => {
   });
 
   it('reuses the same-run B1 artifact with zero rebuild', () => {
-    expect(deployJob.with['artifact-name']).toBe('dist-$' + '{{ github.sha }}');
-    expect(deployJob.with['artifact-path']).toBe('dist');
-    expect(deployJob.with['wrangler-config']).toBe('dist/pokepocket/wrangler.json');
+    expect(deployJob.with['artifact-name']).toBe('cf-output-$' + '{{ github.sha }}');
+    expect(deployJob.with['artifact-path']).toBe('.cloudflare/output');
+    expect(deployJob.with['deploy-cli']).toBe('cf');
+    expect(deployJob.with['cf-version']).toBe('1.0.0');
+    expect(deployJob.with['wrangler-config']).toBeUndefined();
     expect(deployJob.with['build-command']).toBeUndefined();
   });
 
@@ -40,7 +42,7 @@ describe('pipeline deploy workflow definition and contract', () => {
     expect(deployJob.with.environment).toBe('production');
   });
 
-  it('passes production environment and wrangler secrets explicitly, never inherit', () => {
+  it('passes production environment and cf secrets explicitly, never inherit', () => {
     expect(deployJob.secrets).toEqual({
       CLOUDFLARE_API_TOKEN: '${{ ' + 'secrets.CLOUDFLARE_API_TOKEN }}',
     });

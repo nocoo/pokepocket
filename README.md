@@ -79,7 +79,7 @@ bun run preview
 
 ### 托管与访问
 
-当前部署见 [wrangler.jsonc](wrangler.jsonc) 与 [Worker 入口](worker/index.ts)。页面、图片、WASM 和游戏 API 都经过 Worker 验证，`GET /api/live` 是唯一公开 API，仅返回状态和版本。生产 Worker 不提供 ROM 路由，没有服务端模拟、存档数据库或 ROM 存储。
+当前部署见 [cloudflare.config.ts](cloudflare.config.ts) 与 [Worker 入口](worker/index.ts)。页面、图片、WASM 和游戏 API 都经过 Worker 验证，`GET /api/live` 是唯一公开 API，仅返回状态和版本。生产 Worker 不提供 ROM 路由，没有服务端模拟、存档数据库或 ROM 存储。
 
 Access 的 issuer 与团队校验在代码中固定为 `nocoo`，仅修改环境变量不能迁移到其他团队。自行托管需同步调整这些配置、域名与 Access audience，并为整个站点配置访问策略。`workers.dev` 和预览域名在当前配置中关闭。
 

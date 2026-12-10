@@ -13,5 +13,5 @@
     "resolveJsonModule": true,
     "strict": true
   },
-  "include": ["worker", "worker-configuration.d.ts"]
+  "include": ["worker", ".cloudflare/types/index.d.ts"]
 }

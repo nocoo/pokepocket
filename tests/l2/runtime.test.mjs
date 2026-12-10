@@ -239,7 +239,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
         {
           iss: 'https://impostor.cloudflareaccess.com',
           sub: 'test-user',
-          aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+          aud: runtime.workerConfig.env.ACCESS_AUD.value,
           exp: Math.floor(Date.now() / 1000) + 300,
           iat: Math.floor(Date.now() / 1000),
         },
@@ -278,7 +278,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
         {
           iss: 'https://nocoo.cloudflareaccess.com',
           sub: 'test-user',
-          aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+          aud: runtime.workerConfig.env.ACCESS_AUD.value,
           iat: past - 300,
           exp: past,
         },
@@ -296,7 +296,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
       const missingSubToken = await runtime.signToken(
         {
           iss: 'https://nocoo.cloudflareaccess.com',
-          aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+          aud: runtime.workerConfig.env.ACCESS_AUD.value,
           iat: Math.floor(Date.now() / 1000),
           exp: Math.floor(Date.now() / 1000) + 300,
         },
@@ -315,7 +315,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
         {
           iss: 'https://nocoo.cloudflareaccess.com',
           sub: 'test-user',
-          aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+          aud: runtime.workerConfig.env.ACCESS_AUD.value,
           iat: Math.floor(Date.now() / 1000),
         },
         { rawPayload: true },
@@ -333,7 +333,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
         {
           iss: 'https://nocoo.cloudflareaccess.com',
           sub: 'test-user',
-          aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+          aud: runtime.workerConfig.env.ACCESS_AUD.value,
           exp: Math.floor(Date.now() / 1000) + 300,
         },
         { rawPayload: true },
@@ -351,7 +351,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
       const hmacToken = await new SignJWT({
         iss: 'https://nocoo.cloudflareaccess.com',
         sub: 'test-user',
-        aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+        aud: runtime.workerConfig.env.ACCESS_AUD.value,
       })
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
@@ -372,7 +372,7 @@ describe('Production Worker HTTP Harness (L2)', () => {
         JSON.stringify({
           iss: 'https://nocoo.cloudflareaccess.com',
           sub: 'test-user',
-          aud: runtime.wranglerConfig.vars.ACCESS_AUD,
+          aud: runtime.workerConfig.env.ACCESS_AUD.value,
           iat: Math.floor(Date.now() / 1000),
           exp: Math.floor(Date.now() / 1000) + 300,
         }),
@@ -449,8 +449,11 @@ describe('Production Worker HTTP Harness (L2)', () => {
 
   describe('Real HTML, client JavaScript, and WASM asset reads', () => {
     it('unauthenticated request to root or static assets (JS/WASM) returns 403', async () => {
-      // Find client JS asset from dist/client/index.html
-      const indexHtml = await readFile(path.join(process.cwd(), 'dist/client/index.html'), 'utf8');
+      // Find client JS asset from .cloudflare/output/v1/workers/default/assets/index.html
+      const indexHtml = await readFile(
+        path.join(process.cwd(), '.cloudflare/output/v1/workers/default/assets/index.html'),
+        'utf8',
+      );
       const match = indexHtml.match(/src="(\/assets\/index-[^"]+\.js)"/);
       expect(match).not.toBeNull();
       const jsAssetPath = match[1];
@@ -466,9 +469,9 @@ describe('Production Worker HTTP Harness (L2)', () => {
       }
     });
 
-    it('authenticated GET / serves exact dist/client/index.html bytes', async () => {
+    it('authenticated GET / serves exact .cloudflare/output/v1/workers/default/assets/index.html bytes', async () => {
       const expectedHtml = await readFile(
-        path.join(process.cwd(), 'dist/client/index.html'),
+        path.join(process.cwd(), '.cloudflare/output/v1/workers/default/assets/index.html'),
         'utf8',
       );
       const res = await fetch(`${runtime.url}/`, {
@@ -482,12 +485,19 @@ describe('Production Worker HTTP Harness (L2)', () => {
     });
 
     it('authenticated GET to client JS bundle serves exact file bytes', async () => {
-      // Find client JS asset from dist/client/assets
-      const indexHtml = await readFile(path.join(process.cwd(), 'dist/client/index.html'), 'utf8');
+      // Find client JS asset from .cloudflare/output/v1/workers/default/assets/assets
+      const indexHtml = await readFile(
+        path.join(process.cwd(), '.cloudflare/output/v1/workers/default/assets/index.html'),
+        'utf8',
+      );
       const match = indexHtml.match(/src="(\/assets\/index-[^"]+\.js)"/);
       expect(match).not.toBeNull();
       const jsAssetPath = match[1];
-      const localFilePath = path.join(process.cwd(), 'dist/client', jsAssetPath);
+      const localFilePath = path.join(
+        process.cwd(),
+        '.cloudflare/output/v1/workers/default/assets',
+        jsAssetPath,
+      );
       const expectedBytes = await readFile(localFilePath);
 
       const res = await fetch(`${runtime.url}${jsAssetPath}`, {
@@ -502,7 +512,11 @@ describe('Production Worker HTTP Harness (L2)', () => {
 
     it('authenticated GET to WASM asset serves exact mGBA WASM binary bytes', async () => {
       const wasmPath = '/emulator/2.6.0/mgba.wasm';
-      const localWasmPath = path.join(process.cwd(), 'dist/client', wasmPath);
+      const localWasmPath = path.join(
+        process.cwd(),
+        '.cloudflare/output/v1/workers/default/assets',
+        wasmPath,
+      );
       const expectedWasmBytes = await readFile(localWasmPath);
 
       const res = await fetch(`${runtime.url}${wasmPath}`, {

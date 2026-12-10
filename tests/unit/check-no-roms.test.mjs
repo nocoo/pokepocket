@@ -127,15 +127,15 @@ describe('check-no-roms distribution policy', () => {
     expect(list.some((v) => v.includes('clean.txt'))).toBe(false);
   });
 
-  it('executes default checkNoRoms options scanning both public and dist alongside tracked repository files', async () => {
+  it('executes default checkNoRoms options scanning both public and .cloudflare/output alongside tracked repository files', async () => {
     const root = await createTempRoot();
 
     // Initialize git repository in root
     execFileSync('git', ['init', '--quiet'], { cwd: root });
 
-    // Set up default 'public' and 'dist' directories
+    // Set up default 'public' and '.cloudflare/output' directories
     const publicDir = path.join(root, 'public');
-    const distDir = path.join(root, 'dist');
+    const distDir = path.join(root, '.cloudflare/output');
     await mkdir(publicDir, { recursive: true });
     await mkdir(distDir, { recursive: true });
 
@@ -143,7 +143,9 @@ describe('check-no-roms distribution policy', () => {
     await writeFile(path.join(distDir, 'bundle.js'), 'console.log("ok");');
 
     // Track legitimate clean files in git
-    execFileSync('git', ['add', 'public/index.html', 'dist/bundle.js'], { cwd: root });
+    execFileSync('git', ['add', 'public/index.html', '.cloudflare/output/bundle.js'], {
+      cwd: root,
+    });
 
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -178,7 +180,7 @@ describe('check-no-roms distribution policy', () => {
 
       const expectedViolations = [
         'public/leak-public.gba',
-        'dist/leak-dist.sav',
+        '.cloudflare/output/leak-dist.sav',
         'tracked: tracked-outside.gbc',
       ];
 
@@ -192,7 +194,7 @@ describe('check-no-roms distribution policy', () => {
         'ROMs, saves and asset symlinks must stay outside Git and deployment assets:',
       );
       expect(errorSpy).toHaveBeenNthCalledWith(2, '  public/leak-public.gba');
-      expect(errorSpy).toHaveBeenNthCalledWith(3, '  dist/leak-dist.sav');
+      expect(errorSpy).toHaveBeenNthCalledWith(3, '  .cloudflare/output/leak-dist.sav');
       expect(errorSpy).toHaveBeenNthCalledWith(4, '  tracked: tracked-outside.gbc');
       expect(logSpy).not.toHaveBeenCalled();
     } finally {

@@ -8,12 +8,12 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "node scripts/setup-emulator.mjs && node scripts/check-no-roms.mjs public && npm run typecheck && vite build && node scripts/check-no-roms.mjs dist",
+    "build": "node scripts/setup-emulator.mjs && node scripts/check-no-roms.mjs public && npm run typecheck && cf build && node scripts/check-no-roms.mjs .cloudflare/output",
     "preview": "vite preview --host 127.0.0.1",
-    "typecheck": "tsc -b",
-    "cf:typegen": "wrangler types",
-    "deploy": "npm run build && wrangler deploy",
-    "deploy:check": "npm run build && wrangler deploy --dry-run",
+    "typecheck": "cf workers types && tsc -b",
+    "cf:typegen": "cf workers types",
+    "deploy": "npm run build && cf deploy --prebuilt",
+    "deploy:check": "npm run build && cf deploy --prebuilt --dry-run",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
@@ -24,7 +24,7 @@
     "format:check": "biome format .",
     "lint": "biome check --error-on-warnings .",
     "quality:g1": "npm run lint && npm run typecheck",
-    "check:distribution": "node scripts/check-no-roms.mjs public dist",
+    "check:distribution": "node scripts/check-no-roms.mjs public .cloudflare/output",
     "verify:access": "node scripts/verify-access.mjs",
     "verify:release": "node scripts/verify-access.mjs --release",
     "quality:l1": "vitest run --coverage",
@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/vite-plugin": "2.0.0",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
@@ -58,6 +58,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "cf": "1.0.0",
     "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
     "husky": "9.1.7",
@@ -65,8 +66,7 @@
     "miniflare": "5.20261006.1-alpha",
     "typescript": "7.0.2",
     "vite": "8.4.1",
-    "vitest": "5.1.2",
-    "wrangler": "4.171.0"
+    "vitest": "5.1.2"
   },
   "license": "MIT",
   "repository": {
@@ -77,7 +77,6 @@
     "sharp": "0.35.5",
     "source-map-js": "1.2.2",
     "undici": "7.30.1",
-    "wrangler": "4.171.0",
     "ws": "8.23.1"
   }
 }
