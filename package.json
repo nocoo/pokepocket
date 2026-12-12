@@ -36,7 +36,7 @@
     "test:l1-gate": "node tests/l1-gate/verify-l1-gate.mjs"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "5.3.0",
+    "@fontsource/dm-sans": "5.3.1",
     "@fontsource/press-start-2p": "5.3.0",
     "@fontsource/space-mono": "5.3.0",
     "@thenick775/mgba-wasm": "2.6.0",
