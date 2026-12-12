@@ -7,7 +7,7 @@
       "dependencies": {
         "@fontsource/dm-sans": "5.3.1",
         "@fontsource/press-start-2p": "5.3.1",
-        "@fontsource/space-mono": "5.3.0",
+        "@fontsource/space-mono": "5.3.1",
         "@thenick775/mgba-wasm": "2.6.0",
         "idb": "8.0.4",
         "jose": "6.3.1",
@@ -112,7 +112,7 @@
 
     "@fontsource/press-start-2p": ["@fontsource/press-start-2p@5.3.1", "", {}, "sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA=="],
 
-    "@fontsource/space-mono": ["@fontsource/space-mono@5.3.0", "", {}, "sha512-FrpBMOVWn3PRdRHlrZWC55X3kZG/2BTH7SM5ZyS/bky3iKya2BturI5lk+t0RoDQL2JyHzURsVq/EisCsxpI5A=="],
+    "@fontsource/space-mono": ["@fontsource/space-mono@5.3.1", "", {}, "sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
