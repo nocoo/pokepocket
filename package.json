@@ -39,7 +39,7 @@
     "@fontsource/dm-sans": "5.3.1",
     "@fontsource/press-start-2p": "5.3.1",
     "@fontsource/space-mono": "5.3.1",
-    "@thenick775/mgba-wasm": "2.6.0",
+    "@thenick775/mgba-wasm": "2.7.1",
     "idb": "8.0.4",
     "jose": "6.3.1",
     "lucide-react": "1.84.0",

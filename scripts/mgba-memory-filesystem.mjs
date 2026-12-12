@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-const SDK_SHA256 = '9bb59a97e21175e1cf4f9e36eec88ec6a53f2f3a17002b9f460e6f0339b76b62';
+const SDK_SHA256 = 'ab498a3762cf1e03c555af69aa151b12e46dc3e5512ab7571abbaf2e6326c696';
 
 export function initializeMemoryFilesystem(FS) {
   return new Promise((resolve, reject) => {
@@ -68,7 +68,7 @@ export function syncMemoryFile(fd, FS, SYSCALLS) {
 }
 
 export function patchMgbaFilesystem(source, version) {
-  if (version !== '2.6.0' || createHash('sha256').update(source).digest('hex') !== SDK_SHA256) {
+  if (version !== '2.7.1' || createHash('sha256').update(source).digest('hex') !== SDK_SHA256) {
     throw new Error(
       'Unreviewed mGBA runtime: review the filesystem adapter before updating the SDK',
     );
@@ -82,7 +82,7 @@ export function patchMgbaFilesystem(source, version) {
     source.slice(0, initStart) +
     `Module.FSInit=()=>(${initializeMemoryFilesystem.toString()})(FS);` +
     source.slice(initEnd, syncStart) +
-    `var _fd_sync=function(fd){if(ENVIRONMENT_IS_PTHREAD)return proxyToMainThread(80,0,1,fd);return (${syncMemoryFile.toString()})(fd,FS,SYSCALLS);};` +
+    `var _fd_sync=function(fd){if(ENVIRONMENT_IS_PTHREAD)return proxyToMainThread(79,0,1,fd);return (${syncMemoryFile.toString()})(fd,FS,SYSCALLS);};` +
     source.slice(syncEnd)
   );
 }

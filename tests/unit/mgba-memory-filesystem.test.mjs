@@ -97,11 +97,11 @@ describe('native memory filesystem and durable application storage boundary', ()
 
   it('rejects SDK version or content drift before applying the runtime adapter', () => {
     expect(() => patchMgbaFilesystem(sdk, '2.5.0')).toThrow('Unreviewed mGBA');
-    expect(() => patchMgbaFilesystem(`${sdk}\n`, '2.6.0')).toThrow('Unreviewed mGBA');
+    expect(() => patchMgbaFilesystem(`${sdk}\n`, '2.7.1')).toThrow('Unreviewed mGBA');
   });
 
   it('emits an actual synchronous pthread proxy and returns without a Promise turn', () => {
-    const patched = patchMgbaFilesystem(sdk, '2.6.0');
+    const patched = patchMgbaFilesystem(sdk, '2.7.1');
     const body = patched.slice(patched.indexOf('var _fd_sync='), patched.indexOf('var doWritev='));
     const invoke = new Function(
       'FS',
@@ -116,7 +116,7 @@ describe('native memory filesystem and durable application storage boundary', ()
     };
     const proxy = vi.fn(() => invoke(FS, SYSCALLS, false, null));
     expect(invoke(FS, SYSCALLS, true, proxy)).toBe(0);
-    expect(proxy).toHaveBeenCalledWith(80, 0, 1, 7);
+    expect(proxy).toHaveBeenCalledWith(79, 0, 1, 7);
     expect(patched).toContain('import.meta.url');
   });
 
