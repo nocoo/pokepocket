@@ -3,7 +3,7 @@ import path from 'node:path';
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 
-const BASE_CI_SHA = '88a1b548af2b2243e4e5a6b0e9f083868a2f746f';
+const BASE_CI_SHA = 'a8a318475855b73cf5bdb642ddacb6d5dad5670c';
 const SHARED_PIN = /^nocoo\/base-ci\/\.github\/workflows\/deploy-worker\.yml@[a-f0-9]{40}$/;
 const SHA40 = /[a-f0-9]{40}/;
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.6 — 2026-12-18
+
+### Changed
+
+- Bump `nocoo/base-ci` to `v2026.27` (`a8a318475855`), pin Node.js `26.15.1` (CVE-2026-143945), and set `engines.node` to `>=26.15.1`.
+
 ## v1.2.0 — 2026-09-07
 
 ### Added
