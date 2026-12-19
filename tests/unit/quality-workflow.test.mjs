@@ -2,15 +2,13 @@ import { describe, expect, it } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { load } from 'js-yaml';
-
 const BASE_CI_SHA = '75d55d94f2e58d570dac29bcda444b4ffa7b6efd';
 
 describe('quality and pipeline workflows policy', () => {
   const pipelinePath = path.resolve(process.cwd(), '.github/workflows/pipeline.yml');
   const slotsPath = path.resolve(process.cwd(), '.github/workflows/quality-slots.yml');
-  const pipelineYaml = load(readFileSync(pipelinePath, 'utf8'));
-  const slotsYaml = load(readFileSync(slotsPath, 'utf8'));
+  const pipelineYaml = Bun.YAML.parse(readFileSync(pipelinePath, 'utf8'));
+  const slotsYaml = Bun.YAML.parse(readFileSync(slotsPath, 'utf8'));
   const qualityJob = pipelineYaml.jobs.quality;
 
   it('does not keep retired ci.yml, release.yml, or local quality.yml', () => {

@@ -59,7 +59,6 @@
     "cf": "1.1.0",
     "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
-    "js-yaml": "5.6.0",
     "miniflare": "5.20261208.1",
     "vite": "8.4.2"
   },
