@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
+
 import { createModalPauseController } from '../../src/lib/modal-pause';
 
 describe('modal-pause controller', () => {

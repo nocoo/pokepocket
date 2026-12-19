@@ -1,12 +1,14 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'bun:test';
+
 import { exportJWK, generateKeyPair, type JWTPayload, SignJWT } from 'jose';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { APP_VERSION } from '../../src/lib/version';
 import worker, { AUTHORITATIVE_ROUTE_PATHS, PRODUCTION_API_ROUTES } from '../../worker/index';
 
 const issuer = 'https://nocoo.cloudflareaccess.com';
 const audience = '7dcaf6fb44b1245dfec144db9df69cc1335a526cd9a29829f33e35f78aa306dd';
 let privateKey: CryptoKey;
-const jwksFetch = vi.fn<typeof fetch>();
+const jwksFetch = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
 
 beforeAll(async () => {
   const keys = await generateKeyPair('RS256', { extractable: true });

@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+
 import { EDITIONS } from '../src/lib/catalog';
 import { APP_VERSION } from '../src/lib/version';
 

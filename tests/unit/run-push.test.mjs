@@ -1,7 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+
 import { buildPushCommands, parsePushCli, runPushGate } from '../../scripts/run-push.mjs';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -87,7 +88,7 @@ describe('buildPushCommands policy', () => {
   it('builds direct commands when pushInput is undefined (no stdin forwarded)', () => {
     const cmds = buildPushCommands(undefined);
     expect(cmds).toEqual([
-      { command: 'npm', args: ['run', 'quality:l2'], stdio: 'inherit' },
+      { command: 'bun', args: ['run', 'quality:l2'], stdio: 'inherit' },
       { command: 'node', args: ['scripts/run-g2.mjs'], stdio: 'inherit' },
     ]);
   });
@@ -95,7 +96,7 @@ describe('buildPushCommands policy', () => {
   it('builds pre-push commands forwarding validated pushInput exclusively to G2', () => {
     const cmds = buildPushCommands(VALID_ROW);
     expect(cmds).toEqual([
-      { command: 'npm', args: ['run', 'quality:l2'], stdio: 'inherit' },
+      { command: 'bun', args: ['run', 'quality:l2'], stdio: 'inherit' },
       {
         command: 'node',
         args: ['scripts/run-g2.mjs', '--pre-push', '--input', VALID_ROW],
@@ -107,7 +108,7 @@ describe('buildPushCommands policy', () => {
   it('builds pre-push commands for deletion rows forwarding to G2', () => {
     const cmds = buildPushCommands(DELETE_ROW);
     expect(cmds[0]).toEqual({
-      command: 'npm',
+      command: 'bun',
       args: ['run', 'quality:l2'],
       stdio: 'inherit',
     });
@@ -156,7 +157,7 @@ describe('runPushGate execution and signal handling', () => {
       expect(ok).toBe(false);
       expect(process.exitCode).toBe(1);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -179,7 +180,7 @@ describe('runPushGate execution and signal handling', () => {
       });
       expect(ok).toBe(false);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -202,7 +203,7 @@ describe('runPushGate execution and signal handling', () => {
       });
       expect(ok).toBe(false);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -243,7 +244,7 @@ describe('runPushGate execution and signal handling', () => {
       expect(process.listeners('SIGINT')).toEqual(initialSigint);
       expect(process.listeners('SIGTERM')).toEqual(initialSigterm);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -336,7 +337,7 @@ describe('runPushGate execution and signal handling', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -429,7 +430,7 @@ describe('runPushGate execution and signal handling', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -613,7 +614,11 @@ if (!ok && process.exitCode === undefined) {
         (rec) =>
           typeof rec.pid === 'number' &&
           rec.pid > 0 &&
-          (rec.name === 'npm' || rec.name.includes('node') || rec.name.includes('npm')),
+          (rec.name === 'bun' ||
+            rec.name === 'npm' ||
+            rec.name.includes('node') ||
+            rec.name.includes('bun') ||
+            rec.name.includes('npm')),
       );
       expect(hasLeafRecord).toBe(true);
       expect(hasBuildRecord).toBe(true);
@@ -640,7 +645,9 @@ if (!ok && process.exitCode === undefined) {
       if (childPromise) {
         try {
           await childPromise;
-        } catch {}
+        } catch {
+          // Expected rejection on abort.
+        }
       }
       try {
         const lines = (await readFile(pidsLogFile, 'utf8')).trim().split('\n').filter(Boolean);
@@ -648,14 +655,20 @@ if (!ok && process.exitCode === undefined) {
           const parsed = JSON.parse(line);
           if (parsed.pid) capturedPids.push(parsed.pid);
         }
-      } catch {}
+      } catch {
+        // PID log may not exist if test failed early.
+      }
       for (const pid of capturedPids) {
         try {
           process.kill(-pid, 'SIGKILL');
-        } catch {}
+        } catch {
+          // Process group already exited.
+        }
         try {
           process.kill(pid, 'SIGKILL');
-        } catch {}
+        } catch {
+          // Process already exited.
+        }
       }
       try {
         const rootLines = (await readFile(rootLogFile, 'utf8')).trim().split('\n').filter(Boolean);
@@ -664,9 +677,11 @@ if (!ok && process.exitCode === undefined) {
             await rm(rootPath, { recursive: true, force: true });
           }
         }
-      } catch {}
+      } catch {
+        // Root log may not exist if test failed early.
+      }
       await rm(tempDir, { recursive: true, force: true });
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   }, 15_000);
 
@@ -694,7 +709,7 @@ if (!ok && process.exitCode === undefined) {
       ).toBe(true);
     } finally {
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 });

@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import { type Cartridge, cartridgeTitle } from '../lib/cartridge';
 import { type AvailableEdition, EDITIONS, type PokemonEdition } from '../lib/catalog';
 import { CartridgeArt } from './CartridgeGallery';

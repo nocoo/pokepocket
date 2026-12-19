@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
+
 import {
   checkGitObjectExists,
   determineDirectScanRange,
@@ -567,7 +568,7 @@ describe('run-g2 policy and unit logic', () => {
         expect(ok).toBe(false);
         expect(process.exitCode).toBe(1);
       } finally {
-        process.exitCode = savedExitCode;
+        process.exitCode = savedExitCode ?? 0;
       }
     });
 
@@ -582,7 +583,7 @@ describe('run-g2 policy and unit logic', () => {
         expect(ok).toBe(false);
         expect(process.exitCode).toBe(1);
       } finally {
-        process.exitCode = savedExitCode;
+        process.exitCode = savedExitCode ?? 0;
       }
     });
   });
@@ -620,7 +621,7 @@ describe('runG2Gate CLI entry and signal handling', () => {
       expect(process.listeners('SIGINT')).toEqual(initialSigint);
       expect(process.listeners('SIGTERM')).toEqual(initialSigterm);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -655,7 +656,7 @@ describe('runG2Gate CLI entry and signal handling', () => {
       expect(process.listeners('SIGINT')).toEqual(initialSigint);
       expect(process.listeners('SIGTERM')).toEqual(initialSigterm);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -759,7 +760,7 @@ describe('runG2Gate CLI entry and signal handling', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -863,7 +864,7 @@ describe('runG2Gate CLI entry and signal handling', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -987,7 +988,7 @@ describe('runG2Gate CLI entry options and branches', () => {
       expect(errors.some((e) => e.includes('G2 Gate failed:'))).toBe(true);
     } finally {
       console.error = origErr;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 });

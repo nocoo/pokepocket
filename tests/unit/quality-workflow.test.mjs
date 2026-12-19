@@ -1,9 +1,10 @@
+import { describe, expect, it } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { load } from 'js-yaml';
-import { describe, expect, it } from 'vitest';
 
-const BASE_CI_SHA = 'a8a318475855b73cf5bdb642ddacb6d5dad5670c';
+import { load } from 'js-yaml';
+
+const BASE_CI_SHA = '75d55d94f2e58d570dac29bcda444b4ffa7b6efd';
 
 describe('quality and pipeline workflows policy', () => {
   const pipelinePath = path.resolve(process.cwd(), '.github/workflows/pipeline.yml');
@@ -63,15 +64,16 @@ describe('quality and pipeline workflows policy', () => {
         'p1-package',
         'z1-gate',
       ]);
-      expect(slotsText).toContain('npm run cf:typegen && npm run typecheck');
-      expect(slotsText).toContain('npm run typecheck');
-      expect(slotsText).toContain('npm run lint');
-      expect(slotsText).toContain('npm run quality:l1');
-      expect(slotsText).toContain('npm run quality:l2');
-      expect(slotsText).toContain('npm run test:http');
-      expect(slotsText).toContain('npm run build');
+      expect(slotsText).toContain(`nocoo/base-ci/.github/actions/bun-check@${BASE_CI_SHA}`);
+      expect(slotsText).toContain(`nocoo/base-ci/.github/actions/bun-lint-fmt@${BASE_CI_SHA}`);
+      expect(slotsText).toContain(`nocoo/base-ci/.github/actions/bun-test@${BASE_CI_SHA}`);
+      expect(slotsText).toContain('bun run cf:typegen');
+      expect(slotsText).toContain('bun run quality:l2');
+      expect(slotsText).toContain('bun run test:http');
+      expect(slotsText).toContain('bun run build');
       expect(slotsText).toContain('bun run test:e2e');
       expect(slotsText).toContain('bunx cf deploy --prebuilt --dry-run');
+      expect(slotsText).not.toContain('package-lock.json');
 
       expect(slotsYaml.jobs['l2-runtime'].needs).toEqual(['b1-build']);
       expect(slotsYaml.jobs['l4-e2e'].needs).toEqual(['b1-build']);

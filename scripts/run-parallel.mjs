@@ -7,7 +7,9 @@ function killProcessGroup(pgid, signal) {
   } catch {
     try {
       process.kill(pgid, signal);
-    } catch {}
+    } catch {
+      // Process already exited.
+    }
   }
 }
 
@@ -145,8 +147,8 @@ export function runParallelCommands(commands, options = {}) {
 export async function runPreCommitGate(options = {}) {
   const runner = options.runner ?? runParallelCommands;
   const commands = options.commands ?? [
-    { command: 'npm', args: ['run', 'quality:l1'] },
-    { command: 'npm', args: ['run', 'quality:g1'] },
+    { command: 'bun', args: ['run', 'quality:l1'] },
+    { command: 'bun', args: ['run', 'quality:g1'] },
   ];
   const timeoutMs = options.timeoutMs ?? 28_000;
   const abortController = new AbortController();

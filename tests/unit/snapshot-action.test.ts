@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
+
 import { createSnapshotActionController } from '../../src/lib/snapshot-action';
 import type { Snapshot } from '../../src/lib/storage';
 

@@ -2,7 +2,9 @@ import { constants } from 'node:fs';
 import { lstat, open, readdir } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
+
 import type { Plugin } from 'vite';
+
 import {
   type AvailableEdition,
   DEFAULT_EDITION,

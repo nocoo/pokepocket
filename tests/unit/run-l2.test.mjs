@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+
 import { RUNTIME_RESOURCE_ROOT_ENV } from '../../scripts/production-runtime.mjs';
 import { runL2Default, runL2Gate } from '../../scripts/run-l2.mjs';
 
@@ -12,7 +13,9 @@ describe('run-l2 gate runner policies', () => {
       const fn = cleanups.pop();
       try {
         await fn();
-      } catch {}
+      } catch {
+        // Best-effort cleanup.
+      }
     }
   });
 
@@ -39,7 +42,7 @@ describe('run-l2 gate runner policies', () => {
       expect(process.exitCode).toBe(1);
     } finally {
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -49,7 +52,7 @@ describe('run-l2 gate runner policies', () => {
     try {
       const fakeRunner = async (commands) => {
         const cmd = commands[0];
-        if (cmd.command === 'npm') return;
+        if (cmd.command === 'bun' && cmd.args?.[0] === 'run') return;
         capturedRoot = cmd.env?.[RUNTIME_RESOURCE_ROOT_ENV];
         process.emit('SIGINT');
         throw new Error('Interrupted by SIGINT');
@@ -61,7 +64,7 @@ describe('run-l2 gate runner policies', () => {
       const statResult = await stat(capturedRoot).catch((e) => e);
       expect(statResult.code).toBe('ENOENT');
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -71,7 +74,7 @@ describe('run-l2 gate runner policies', () => {
     try {
       const fakeRunner = async (commands) => {
         const cmd = commands[0];
-        if (cmd.command === 'npm') return;
+        if (cmd.command === 'bun' && cmd.args?.[0] === 'run') return;
         capturedRoot = cmd.env?.[RUNTIME_RESOURCE_ROOT_ENV];
         process.emit('SIGTERM');
         throw new Error('Interrupted by SIGTERM');
@@ -83,7 +86,7 @@ describe('run-l2 gate runner policies', () => {
       const statResult = await stat(capturedRoot).catch((e) => e);
       expect(statResult.code).toBe('ENOENT');
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -101,7 +104,7 @@ describe('run-l2 gate runner policies', () => {
       expect(res).toBe(false);
       expect(process.exitCode).toBe(1);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -132,7 +135,7 @@ describe('run-l2 gate runner policies', () => {
       expect(process.listeners('SIGINT')).toEqual(initialSigint);
       expect(process.listeners('SIGTERM')).toEqual(initialSigterm);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -163,7 +166,7 @@ describe('run-l2 gate runner policies', () => {
       expect(loggedError).toContain('L2 Gate cleanup failed: Error: Injected cleanup failure');
     } finally {
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -200,7 +203,7 @@ describe('run-l2 gate runner policies', () => {
       expect(loggedErrors.some((e) => e.includes('Injected cleanup secondary failure'))).toBe(true);
     } finally {
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -304,7 +307,7 @@ describe('run-l2 gate runner policies', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -408,7 +411,7 @@ describe('run-l2 gate runner policies', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -487,7 +490,7 @@ describe('run-l2 gate runner policies', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -499,10 +502,10 @@ describe('run-l2 gate runner policies', () => {
     try {
       const commandRunner = async (commands) => {
         const cmd = commands[0];
-        if (cmd.command === 'npm') {
+        if (cmd.command === 'bun' && cmd.args?.[0] === 'run') {
           return;
         }
-        if (cmd.command === 'npx') {
+        if (cmd.command === 'bun' && cmd.args?.[0] === 'test') {
           capturedChildRoot = cmd.env?.[RUNTIME_RESOURCE_ROOT_ENV];
           expect(capturedChildRoot).toBeDefined();
           simulatedChildState = path.join(capturedChildRoot, 'simulated-child-runtime-state');
@@ -522,7 +525,7 @@ describe('run-l2 gate runner policies', () => {
       const statResult = await stat(capturedChildRoot).catch((e) => e);
       expect(statResult.code).toBe('ENOENT');
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -536,7 +539,7 @@ describe('run-l2 gate runner policies', () => {
     const commandRunner = async (commands) => {
       const cmd = commands[0];
       started.push(cmd);
-      if (cmd.command === 'npm') {
+      if (cmd.command === 'bun') {
         await buildDeferred;
       }
     };
@@ -545,15 +548,15 @@ describe('run-l2 gate runner policies', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(started.map((c) => ({ command: c.command, args: c.args }))).toEqual([
-      { command: 'npm', args: ['run', 'build'] },
+      { command: 'bun', args: ['run', 'build'] },
     ]);
 
     releaseBuild();
     const result = await gatePromise;
     expect(result).toBe(true);
     expect(started.map((c) => ({ command: c.command, args: c.args }))).toEqual([
-      { command: 'npm', args: ['run', 'build'] },
-      { command: 'npx', args: ['vitest', 'run', '--config', 'vitest.l2.config.ts'] },
+      { command: 'bun', args: ['run', 'build'] },
+      { command: 'bun', args: ['test', 'tests/l2', '--timeout', '30000'] },
     ]);
   });
 
@@ -562,7 +565,7 @@ describe('run-l2 gate runner policies', () => {
     const failingCommandRunner = async (commands) => {
       const cmd = commands[0];
       executed.push(cmd);
-      if (cmd.command === 'npm') {
+      if (cmd.command === 'bun') {
         throw new Error('Injected build failure');
       }
     };
@@ -571,7 +574,7 @@ describe('run-l2 gate runner policies', () => {
       'Injected build failure',
     );
     expect(executed.map((c) => ({ command: c.command, args: c.args }))).toEqual([
-      { command: 'npm', args: ['run', 'build'] },
+      { command: 'bun', args: ['run', 'build'] },
     ]);
   });
 
@@ -583,7 +586,7 @@ describe('run-l2 gate runner policies', () => {
 
     await runL2Default({ commandRunner, skipBuild: true });
     expect(executed.map((c) => ({ command: c.command, args: c.args }))).toEqual([
-      { command: 'npx', args: ['vitest', 'run', '--config', 'vitest.l2.config.ts'] },
+      { command: 'bun', args: ['test', 'tests/l2', '--timeout', '30000'] },
     ]);
   });
 });

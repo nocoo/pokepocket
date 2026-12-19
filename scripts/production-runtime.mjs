@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 
 const require = createRequire(import.meta.url);
@@ -218,7 +219,9 @@ export async function createProductionRuntime(options = {}) {
   } catch (initialError) {
     try {
       await dispose();
-    } catch {}
+    } catch {
+      // Preserve initial error during best-effort teardown.
+    }
     throw initialError;
   }
 }

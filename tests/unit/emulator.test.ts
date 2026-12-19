@@ -1,5 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import type { mGBAEmulator } from '@thenick775/mgba-wasm';
-import { describe, expect, it, vi } from 'vitest';
+
 import { type Cartridge, parseHeader } from '../../src/lib/cartridge';
 import {
   type EmulatorClock,
@@ -2002,7 +2004,7 @@ describe('PocketEmulator with injected dependencies', () => {
   it('handles loadGame=false: asserts no timer on initial load failure, and removes owned timer on runtime reload failure with retry possible', async () => {
     const core = createFakeCore();
     let timerInstalled = false;
-    let timerRemoved = false;
+    let timerRemoved: boolean;
     const clock: EmulatorClock = {
       now: () => 1000,
       setInterval: vi.fn().mockImplementation(() => {

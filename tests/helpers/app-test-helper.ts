@@ -1,5 +1,7 @@
+import { vi } from 'bun:test';
+
 import type { mGBAEmulator } from '@thenick775/mgba-wasm';
-import { vi } from 'vitest';
+
 import { type Cartridge, parseHeader } from '../../src/lib/cartridge';
 import {
   CORE_VERSION,

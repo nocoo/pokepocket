@@ -13,7 +13,9 @@ function killProcessGroup(pid, signal) {
   } catch {
     try {
       process.kill(pid, signal);
-    } catch {}
+    } catch {
+      // Process already exited.
+    }
   }
 }
 
@@ -213,6 +215,7 @@ export async function verifyScannerVersion(scannerKey, options = {}) {
   } catch (err) {
     throw new Error(
       `Failed to execute ${binaryName} (${expectedVersion}): ${err.message}. Please ensure ${binaryName} is installed in PATH (e.g. /opt/homebrew/bin). Run '${binaryName} --help' for setup diagnostics.`,
+      { cause: err },
     );
   }
 
@@ -538,7 +541,7 @@ export function parseCliPrePushInput(
     const stdinContent = readStdinFn();
     return { isPrePush: true, pushInput: stdinContent };
   } catch (err) {
-    throw new Error(`Failed to read pre-push input from stdin: ${err.message}`);
+    throw new Error(`Failed to read pre-push input from stdin: ${err.message}`, { cause: err });
   }
 }
 

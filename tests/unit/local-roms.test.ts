@@ -1,7 +1,8 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+
 import { discoverLocalCartridges } from '../../scripts/local-roms';
 import { gbaFixture, gbFixture } from '../fixtures/headers';
 

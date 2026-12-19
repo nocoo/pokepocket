@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+
 import { RUNTIME_RESOURCE_ROOT_ENV } from './production-runtime.mjs';
 import { runParallelCommands } from './run-parallel.mjs';
 
@@ -91,7 +92,7 @@ export async function runL2Default(options = {}) {
 
   // Step 1: Sequential build of production bundle (skipped when B1 artifact is already staged)
   if (!skipBuild) {
-    await commandRunner([{ command: 'npm', args: ['run', 'build'] }], commandOptions);
+    await commandRunner([{ command: 'bun', args: ['run', 'build'] }], commandOptions);
   }
 
   // Step 2: Run L2 test suite against built bundle with owned resource root passed to child env
@@ -102,8 +103,8 @@ export async function runL2Default(options = {}) {
   await commandRunner(
     [
       {
-        command: 'npx',
-        args: ['vitest', 'run', '--config', 'vitest.l2.config.ts'],
+        command: 'bun',
+        args: ['test', 'tests/l2', '--timeout', '30000'],
         env: childEnv,
       },
     ],

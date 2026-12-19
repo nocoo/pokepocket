@@ -1,4 +1,5 @@
 import { CornerDownLeft, Plus } from 'lucide-react';
+
 import type { Snapshot } from '../lib/storage';
 
 export function SaveSlots({

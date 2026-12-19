@@ -3,6 +3,7 @@ import { appendFileSync, chmodSync, existsSync, mkdirSync, rmSync } from 'node:f
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import {
   loadQualityToolsConfig,
   parseScannerVersion,
@@ -98,7 +99,9 @@ export async function verifyInstalledBinary(
       cwd: options.cwd,
     });
   } catch (err) {
-    throw new Error(`Failed to execute installed binary at "${binaryPath}": ${err.message}`);
+    throw new Error(`Failed to execute installed binary at "${binaryPath}": ${err.message}`, {
+      cause: err,
+    });
   }
 
   if (result.signal !== null) {

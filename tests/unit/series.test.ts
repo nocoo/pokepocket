@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
+
 import { parseHeader, readCartridge, romPath, validateBatterySave } from '../../src/lib/cartridge';
 import { EDITIONS } from '../../src/lib/catalog';
 import { gbaFixture, gbFixture, updateGbChecksum } from '../fixtures/headers';

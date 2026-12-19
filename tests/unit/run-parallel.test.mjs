@@ -1,7 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+
 import { runParallelCommands, runPreCommitGate } from '../../scripts/run-parallel.mjs';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -224,7 +225,9 @@ describe.concurrent('runParallelCommands subprocess execution', () => {
       for (const pid of capturedPids) {
         try {
           process.kill(pid, 'SIGKILL');
-        } catch {}
+        } catch {
+          // Process already exited.
+        }
       }
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -315,12 +318,16 @@ describe.concurrent('runParallelCommands subprocess execution', () => {
       if (runPromise) {
         try {
           await runPromise;
-        } catch {}
+        } catch {
+          // Expected rejection on abort.
+        }
       }
       for (const pid of capturedPids) {
         try {
           process.kill(pid, 'SIGKILL');
-        } catch {}
+        } catch {
+          // Process already exited.
+        }
       }
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -454,7 +461,9 @@ describe.concurrent('runParallelCommands subprocess execution', () => {
       for (const pid of capturedPids) {
         try {
           process.kill(pid, 'SIGKILL');
-        } catch {}
+        } catch {
+          // Process already exited.
+        }
       }
     }
   });
@@ -511,7 +520,7 @@ describe('runPreCommitGate and signal policy', () => {
       });
       expect(failure).toBe(false);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -556,8 +565,8 @@ describe('runPreCommitGate and signal policy', () => {
     const ok = await runPreCommitGate({ runner: fakeRunner, silent: true });
     expect(ok).toBe(true);
     expect(capturedCommands).toEqual([
-      { command: 'npm', args: ['run', 'quality:l1'] },
-      { command: 'npm', args: ['run', 'quality:g1'] },
+      { command: 'bun', args: ['run', 'quality:l1'] },
+      { command: 'bun', args: ['run', 'quality:g1'] },
     ]);
     expect(capturedOptions.timeoutMs).toBe(28_000);
     expect(capturedOptions.signal).toBeInstanceOf(AbortSignal);
@@ -591,7 +600,7 @@ describe('runPreCommitGate and signal policy', () => {
       expect(process.listeners('SIGINT')).toEqual(initialSigint);
       expect(process.listeners('SIGTERM')).toEqual(initialSigterm);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -616,15 +625,15 @@ describe('runPreCommitGate and signal policy', () => {
 
       expect(result).toBe(false);
       expect(passedCommands).toEqual([
-        { command: 'npm', args: ['run', 'quality:l1'] },
-        { command: 'npm', args: ['run', 'quality:g1'] },
+        { command: 'bun', args: ['run', 'quality:l1'] },
+        { command: 'bun', args: ['run', 'quality:g1'] },
       ]);
       expect(errorLogs.length).toBeGreaterThan(0);
       expect(errorLogs[0]).toContain('expected failure for gate test');
       expect(process.exitCode).toBe(1);
     } finally {
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -661,7 +670,7 @@ describe('runPreCommitGate and signal policy', () => {
       expect(process.exitCode).toBe(143);
     } finally {
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -753,7 +762,7 @@ describe('runPreCommitGate and signal policy', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 
@@ -845,7 +854,7 @@ describe('runPreCommitGate and signal policy', () => {
       if (gatePromise) {
         await gatePromise.catch(() => {});
       }
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 

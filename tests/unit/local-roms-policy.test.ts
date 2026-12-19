@@ -1,9 +1,11 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+
 import type { ViteDevServer } from 'vite';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import {
   discoverLocalCartridges,
   inspectCartridgeFile,

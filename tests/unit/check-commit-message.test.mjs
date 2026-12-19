@@ -1,7 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+
 import {
   ALLOWED_TYPES,
   checkCommitMessageFile,
@@ -85,7 +86,7 @@ describe('check-commit-message policy', () => {
       // No file provided to runCommitMsgHook
       expect(runCommitMsgHook([])).toBe(false);
     } finally {
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -106,7 +107,7 @@ describe('check-commit-message policy', () => {
     } finally {
       process.argv = origArgv;
       console.error = origError;
-      process.exitCode = savedExitCode;
+      process.exitCode = savedExitCode ?? 0;
     }
   });
 });

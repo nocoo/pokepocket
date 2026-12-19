@@ -1,5 +1,6 @@
 import { CornerDownLeft, Save, Trash2 } from 'lucide-react';
 import { useId } from 'react';
+
 import type { SnapshotAction } from '../lib/snapshot-action';
 import type { Snapshot } from '../lib/storage';
 import { Modal } from './Modal';

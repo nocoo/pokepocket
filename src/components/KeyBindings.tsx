@@ -1,11 +1,12 @@
 import { Keyboard, RotateCcw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+
 import type { GameButton } from '../lib/input';
 import {
   BINDING_LABELS,
-  type KeyBindings as Bindings,
   bindKey,
   defaultBindings,
+  type KeyBindings as Bindings,
   keyLabel,
 } from '../lib/key-bindings';
 

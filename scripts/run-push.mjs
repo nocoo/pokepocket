@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+
 import { parsePrePushInput } from './run-g2.mjs';
 import { runParallelCommands } from './run-parallel.mjs';
 
@@ -24,13 +25,13 @@ export function parsePushCli(argv = process.argv, readStdinFn = () => readFileSy
     parsePrePushInput(raw);
     return { isPrePush: true, pushInput: raw };
   } catch (err) {
-    throw new Error(`Failed to read pre-push input from stdin: ${err.message}`);
+    throw new Error(`Failed to read pre-push input from stdin: ${err.message}`, { cause: err });
   }
 }
 
 export function buildPushCommands(pushInput) {
   const l2Command = {
-    command: 'npm',
+    command: 'bun',
     args: ['run', 'quality:l2'],
     stdio: 'inherit',
   };

@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { verifyAccessPath, verifyReleaseVersion } from '../../scripts/verify-access.mjs';
 
 const login = 'https://nocoo.cloudflareaccess.com/cdn-cgi/access/login/pokepocket.hexly.ai';

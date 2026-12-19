@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
+
 import { type Cartridge, parseHeader } from '../../src/lib/cartridge';
 import { createCartridgeOrchestrator } from '../../src/lib/cartridge-orchestrator';
 
@@ -457,7 +458,9 @@ describe('cartridge orchestrator', () => {
 
     const originalFetch = globalThis.fetch;
     try {
-      globalThis.fetch = () => fetchPromise;
+      globalThis.fetch = Object.assign(() => fetchPromise, {
+        preconnect: originalFetch.preconnect,
+      });
 
       const orchestrator = createCartridgeOrchestrator({
         fetchCatalog: async () => [
@@ -500,9 +503,12 @@ describe('cartridge orchestrator', () => {
     const originalFetch = globalThis.fetch;
 
     try {
-      globalThis.fetch = async () => {
-        throw new Error('Connection refused');
-      };
+      globalThis.fetch = Object.assign(
+        async () => {
+          throw new Error('Connection refused');
+        },
+        { preconnect: originalFetch.preconnect },
+      );
 
       const orchestrator = createCartridgeOrchestrator({
         fetchCatalog: async () => [
@@ -736,10 +742,13 @@ describe('cartridge orchestrator', () => {
     const originalFetch = globalThis.fetch;
 
     try {
-      globalThis.fetch = async () =>
-        new Response(fixtureGbaBytes('AXVE').buffer, {
-          headers: { 'Content-Type': 'application/octet-stream' },
-        });
+      globalThis.fetch = Object.assign(
+        async () =>
+          new Response(fixtureGbaBytes('AXVE').buffer, {
+            headers: { 'Content-Type': 'application/octet-stream' },
+          }),
+        { preconnect: originalFetch.preconnect },
+      );
 
       const orchestrator = createCartridgeOrchestrator({
         storage: {
@@ -903,11 +912,14 @@ describe('cartridge orchestrator', () => {
       // Local available with text/html response
       catalog = [{ id: 'emerald', available: true, url: '/roms/emerald.gba' }];
       await orchestrator.initialize();
-      globalThis.fetch = async () =>
-        new Response('<html>404</html>', {
-          status: 200,
-          headers: { 'Content-Type': 'text/html' },
-        });
+      globalThis.fetch = Object.assign(
+        async () =>
+          new Response('<html>404</html>', {
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+          }),
+        { preconnect: originalFetch.preconnect },
+      );
       expect(await orchestrator.startAdventure()).toBe(false);
       expect(notifySpy).toHaveBeenCalledWith('无法读取本地卡带，请检查文件后刷新页面。', true);
     } finally {

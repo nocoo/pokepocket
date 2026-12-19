@@ -1,4 +1,5 @@
 import { type DBSchema, openDB } from 'idb';
+
 import { type Cartridge, parseHeader } from './cartridge';
 
 export interface Snapshot {

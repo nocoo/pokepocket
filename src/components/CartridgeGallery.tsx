@@ -1,5 +1,6 @@
 import { ArrowRight, Check, ChevronRight, LoaderCircle, Search, ShieldCheck } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
+
 import type { Cartridge } from '../lib/cartridge';
 import { type AvailableEdition, EDITIONS, type PokemonEdition } from '../lib/catalog';
 

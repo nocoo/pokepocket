@@ -1,3 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+
 import {
   IDBCursor,
   IDBCursorWithValue,
@@ -11,7 +13,7 @@ import {
   IDBTransaction,
   IDBVersionChangeEvent,
 } from 'fake-indexeddb';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
 import { type Cartridge, parseHeader } from '../../src/lib/cartridge';
 import { type BatterySave, type Snapshot, storage } from '../../src/lib/storage';
 import { gbaFixture } from '../fixtures/headers';

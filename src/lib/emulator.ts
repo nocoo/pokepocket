@@ -1,7 +1,8 @@
 import type { mGBAEmulator } from '@thenick775/mgba-wasm';
+
 import { type Cartridge, romPath } from './cartridge';
 import type { GameButton } from './input';
-import { type BatterySave, copyBuffer, storage as defaultStorage, type Snapshot } from './storage';
+import { type BatterySave, copyBuffer, type Snapshot, storage as defaultStorage } from './storage';
 
 export const CORE_VERSION = '2.7.1';
 export type EmulatorStatus = 'idle' | 'loading' | 'running' | 'paused' | 'error';

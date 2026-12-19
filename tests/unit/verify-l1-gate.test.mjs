@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -37,7 +37,7 @@ describe('verify-l1-gate helpers', () => {
 
   it('buildFixturePackageJson wires gate-specific scripts', () => {
     const pkg = buildFixturePackageJson(repoRoot);
-    expect(pkg.scripts.typecheck).toBe('tsc -p tsconfig.gate.json');
+    expect(pkg.scripts.typecheck).toBe('bun check --no-script -p tsconfig.gate.json');
     expect(pkg.scripts['quality:l1']).toContain('--coverage');
     expect(pkg.scripts['quality:commit']).toContain('run-parallel.mjs');
   });

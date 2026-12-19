@@ -7,6 +7,7 @@ import {
   Play,
 } from 'lucide-react';
 import { type CSSProperties, type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
+
 import type { PokemonEdition } from '../lib/catalog';
 import type { EmulatorStatus } from '../lib/emulator';
 import type { GameButton, InputController } from '../lib/input';

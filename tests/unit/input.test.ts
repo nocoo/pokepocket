@@ -1,5 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { GlobalWindow } from 'happy-dom';
-import { describe, expect, it, vi } from 'vitest';
+
 import { BUTTONS, gamepadButtons, InputController, isEditing } from '../../src/lib/input';
 
 describe('input controller and gamepad mapping', () => {

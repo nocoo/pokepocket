@@ -1,9 +1,10 @@
+import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { load } from 'js-yaml';
-import { describe, expect, it } from 'vitest';
 
-const BASE_CI_SHA = 'a8a318475855b73cf5bdb642ddacb6d5dad5670c';
+import { load } from 'js-yaml';
+
+const BASE_CI_SHA = '75d55d94f2e58d570dac29bcda444b4ffa7b6efd';
 const SHARED_PIN = /^nocoo\/base-ci\/\.github\/workflows\/deploy-worker\.yml@[a-f0-9]{40}$/;
 const SHA40 = /[a-f0-9]{40}/;
 

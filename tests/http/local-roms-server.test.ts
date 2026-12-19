@@ -1,8 +1,10 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+
 import { createServer, type ViteDevServer } from 'vite';
-import { afterEach, describe, expect, it } from 'vitest';
+
 import { localCartridges } from '../../scripts/local-roms';
 import { gbaFixture } from '../fixtures/headers';
 

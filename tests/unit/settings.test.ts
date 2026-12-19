@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { defaultBindings } from '../../src/lib/key-bindings';
 import { DEFAULT_SETTINGS, loadSettings } from '../../src/lib/settings';
 

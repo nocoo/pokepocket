@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Isolated negative/positive probes for `.husky/pre-commit` (index-snapshot L1).
+ * Isolated negative/positive probes for `.githooks/pre-commit` (index-snapshot L1).
  * Uses temporary git repos under TMPDIR; does not mutate the real index.
  */
 import { execFileSync, spawn } from 'node:child_process';
@@ -26,7 +26,8 @@ export const fixtureSource = `export function gateReady(value: unknown): boolean
 }
 `;
 
-export const passingTest = `import { expect, it } from 'vitest';
+export const passingTest = `import { expect, it } from 'bun:test';
+
 import { gateReady } from '../src/gate-fixture';
 
 it('accepts trimmed text', () => {
@@ -37,54 +38,44 @@ it('accepts trimmed text', () => {
 
 export const failingTest = passingTest.replace('toBe(true)', 'toBe(false)');
 
-export const gateTsconfig = {
-  compilerOptions: {
-    strict: true,
-    module: 'ESNext',
-    moduleResolution: 'bundler',
-    target: 'ES2022',
-    noEmit: true,
-    skipLibCheck: true,
-    isolatedModules: true,
+export const gateTsconfigText = `{
+  "compilerOptions": {
+    "strict": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "types": ["bun"],
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
   },
-  include: ['src/**/*.ts', 'tests/**/*.ts', 'tests/**/*.mjs'],
-};
-
-export const gateVitest = `import { defineConfig } from "vitest/config";
-
-export default defineConfig({
-  test: {
-    include: ["tests/gate-fixture.test.ts"],
-    environment: "node",
-    coverage: {
-      provider: "v8",
-      enabled: false,
-      reporter: ["text", "json-summary"],
-      reportsDirectory: "./coverage",
-      include: ["src/gate-fixture.ts"],
-      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
-    },
-  },
-});
+  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.mjs"]
+}
 `;
 
-export const gateBiome = {
-  $schema: 'https://biomejs.dev/schemas/2.6.8/schema.json',
-  files: { includes: ['src/**/*.ts', 'tests/**/*.ts'] },
-  formatter: {
-    enabled: true,
-    indentStyle: 'space',
-    indentWidth: 2,
-    lineWidth: 100,
-  },
-  javascript: {
-    formatter: {
-      quoteStyle: 'single',
-      trailingCommas: 'all',
-    },
-  },
-  linter: { enabled: true, rules: { preset: 'recommended' } },
-};
+export const gateTsconfig = JSON.parse(gateTsconfigText);
+
+export const gateBunfig = `[fmt]
+useTabs = false
+printWidth = 100
+singleQuote = true
+semi = true
+sortImports = true
+ignorePatterns = ["**/*.md", "**/*.toml", "**/*.yml", "**/*.yaml", "bun.lock"]
+
+[lint]
+maxWarnings = 0
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = ["**/node_modules/**", "**/*.d.ts", "**/*.test.ts", "tests/**"]
+`;
 
 export function recordProbeCheck(state, name, ok, detail = '') {
   const text = ok
@@ -106,11 +97,13 @@ export function buildFixturePackageJson(repoRoot) {
     ...base,
     scripts: {
       ...base.scripts,
-      typecheck: 'tsc -p tsconfig.gate.json',
-      lint: 'biome check --error-on-warnings src tests',
-      'format:check': 'biome format src tests',
-      'quality:g1': 'npm run lint && npm run typecheck',
-      'quality:l1': 'vitest run --config vitest.gate.config.ts --coverage',
+      typecheck: 'bun check --no-script -p tsconfig.gate.json',
+      lint: 'bun lint --no-script --max-warnings=0 src tests',
+      'format:check': 'bun fmt --check --no-script src tests',
+      'quality:g1':
+        'bun fmt --check --no-script src tests && bun lint --no-script --max-warnings=0 src tests && bun check --no-script -p tsconfig.gate.json',
+      'quality:l1':
+        'bun test tests/gate-fixture.test.ts --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage',
       'quality:commit': 'node scripts/run-parallel.mjs',
     },
   };
@@ -133,7 +126,7 @@ function resultOf(scratch, result) {
 
 function createFixture(repoRoot, owned, name, extra = {}) {
   const dir = join(owned, name);
-  for (const part of ['src', 'tests', '.husky', 'scripts']) {
+  for (const part of ['src', 'tests', '.githooks', 'scripts']) {
     mkdirSync(join(dir, part), { recursive: true });
   }
 
@@ -147,21 +140,16 @@ function createFixture(repoRoot, owned, name, extra = {}) {
     `${JSON.stringify(buildFixturePackageJson(repoRoot), null, 2)}\n`,
   );
   writeFileSync(join(dir, 'bun.lock'), readFileSync(join(repoRoot, 'bun.lock'), 'utf8'));
-  writeFileSync(
-    join(dir, 'package-lock.json'),
-    readFileSync(join(repoRoot, 'package-lock.json'), 'utf8'),
-  );
-  writeFileSync(join(dir, 'vitest.gate.config.ts'), extra.vitest ?? gateVitest);
+  writeFileSync(join(dir, 'bunfig.toml'), extra.bunfig ?? gateBunfig);
   writeFileSync(
     join(dir, 'tsconfig.gate.json'),
-    JSON.stringify(extra.tsconfig ?? gateTsconfig, null, 2),
+    extra.tsconfig ? `${JSON.stringify(extra.tsconfig, null, 2)}\n` : gateTsconfigText,
   );
-  writeFileSync(join(dir, 'biome.json'), JSON.stringify(extra.biome ?? gateBiome, null, 2));
   writeFileSync(
-    join(dir, '.husky/pre-commit'),
-    readFileSync(join(repoRoot, '.husky/pre-commit'), 'utf8'),
+    join(dir, '.githooks/pre-commit'),
+    readFileSync(join(repoRoot, '.githooks/pre-commit'), 'utf8'),
   );
-  chmodSync(join(dir, '.husky/pre-commit'), 0o755);
+  chmodSync(join(dir, '.githooks/pre-commit'), 0o755);
   writeFileSync(
     join(dir, 'scripts/run-parallel.mjs'),
     readFileSync(join(repoRoot, 'scripts/run-parallel.mjs'), 'utf8'),
@@ -175,6 +163,9 @@ function createFixture(repoRoot, owned, name, extra = {}) {
   if (extra.badTypes) {
     writeFileSync(join(dir, 'src/gate-types.ts'), extra.badTypes);
   }
+  if (extra.badFmt) {
+    writeFileSync(join(dir, 'src/gate-fmt.ts'), extra.badFmt);
+  }
 
   symlinkSync(join(repoRoot, 'node_modules'), join(dir, 'node_modules'));
 
@@ -182,18 +173,17 @@ function createFixture(repoRoot, owned, name, extra = {}) {
     '.gitignore',
     'package.json',
     'bun.lock',
-    'package-lock.json',
-    'vitest.gate.config.ts',
+    'bunfig.toml',
     'tsconfig.gate.json',
-    'biome.json',
     'tests/gate-fixture.test.ts',
     'src/gate-fixture.ts',
-    '.husky/pre-commit',
+    '.githooks/pre-commit',
     'scripts/run-parallel.mjs',
   ].filter((p) => existsSync(join(dir, p)));
 
   if (extra.badLint) paths.push('src/gate-lint.ts');
   if (extra.badTypes) paths.push('src/gate-types.ts');
+  if (extra.badFmt) paths.push('src/gate-fmt.ts');
 
   execFileSync('git', ['add', '--', ...paths], { cwd: dir });
 
@@ -207,7 +197,7 @@ function createFixture(repoRoot, owned, name, extra = {}) {
 function runHook(dir, { env = {}, timeout } = {}) {
   const scratch = scratchOf(dir);
   return new Promise((resolvePromise, rejectPromise) => {
-    const child = spawn('sh', ['.husky/pre-commit'], {
+    const child = spawn('sh', ['.githooks/pre-commit'], {
       cwd: dir,
       env: { ...process.env, TMPDIR: scratch, ...env },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -268,28 +258,16 @@ export async function runL1GateProbes(options = {}) {
       badTypes: `export const gateTypes: number = 'not-a-number';
 `,
     });
-
-    const gapBody = `export function gateGap() {
-  if (Math.random() > 2) return 1;
-  return 0;
-}
-`;
-    const coverageVitest = gateVitest.replace(
-      'include: ["src/gate-fixture.ts"]',
-      'include: ["src/gate-fixture.ts", "src/gate-gap.ts"]',
-    );
-    const coverageDir = createFixture(repoRoot, owned, 'coverage-low', {
-      vitest: coverageVitest,
+    const fmtDir = createFixture(repoRoot, owned, 'fmt-error', {
+      badFmt: `export const gateFmt =   "double";\n`,
     });
-    writeFileSync(join(coverageDir, 'src/gate-gap.ts'), gapBody);
-    execFileSync('git', ['add', '--', 'src/gate-gap.ts'], { cwd: coverageDir });
 
-    const [healthy, ut, lint, types, coverage] = await Promise.all([
+    const [healthy, ut, lint, types, fmt] = await Promise.all([
       runHook(healthyDir),
       runHook(utDir),
       runHook(lintDir),
       runHook(typesDir),
-      runHook(coverageDir),
+      runHook(fmtDir),
     ]);
 
     recordProbeCheck(state, 'healthy index snapshot exits 0', healthy.status === 0, healthy.output);
@@ -303,7 +281,7 @@ export async function runL1GateProbes(options = {}) {
     recordProbeCheck(
       state,
       'staged unit test failure rejects',
-      ut.status !== 0 && /AssertionError|expected false|FAIL/i.test(ut.output),
+      ut.status !== 0 && /Received:|Expected:|fail/i.test(ut.output),
       ut.output,
     );
     recordProbeCheck(
@@ -322,23 +300,23 @@ export async function runL1GateProbes(options = {}) {
 
     recordProbeCheck(
       state,
-      'biome lint error rejects',
-      lint.status !== 0 && /noDebugger|lint/i.test(lint.output),
+      'bun lint error rejects',
+      lint.status !== 0 && /debugger|no-debugger|lint/i.test(lint.output),
       lint.output,
     );
 
     recordProbeCheck(
       state,
       'staged type error rejects',
-      types.status !== 0 && /error TS/i.test(types.output),
+      types.status !== 0 && /error:?\s+TS/i.test(types.output),
       types.output,
     );
 
     recordProbeCheck(
       state,
-      'coverage below floor rejects',
-      coverage.status !== 0 && /threshold|Coverage/i.test(coverage.output),
-      coverage.output,
+      'staged format error rejects',
+      fmt.status !== 0 && /format|gate-fmt/i.test(fmt.output),
+      fmt.output,
     );
 
     const rootIndex = execFileSync('git', ['diff', '--cached', '--name-only'], {

@@ -42,6 +42,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+
 import { CartridgeGallery } from './components/CartridgeGallery';
 import { Console, MobileControls } from './components/Console';
 import { KeyBindings } from './components/KeyBindings';
