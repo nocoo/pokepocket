@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.7 — 2026-12-19
+
+### Changed
+
+- Migrate tooling and CI to Bun `1.5.0` and `nocoo/base-ci` `v2026.28` (`75d55d94f2e5`): replace Biome, TypeScript (`tsc`), Vitest, and Husky with `bun fmt`, `bun lint`, `bun check`, `bun test`, and `.githooks`, configure `bunfig.toml`, remove `package-lock.json` so `bun.lock` is the sole lockfile, and switch `L1` coverage gating to aggregate 90% lines / 90% functions on `src/lib/**` and `worker/**`.
+- Replace `js-yaml` devDependency with `Bun.YAML.parse` in workflow policy tests (`tests/unit/quality-workflow.test.mjs`, `tests/unit/release-workflow.test.mjs`).
+
 ## v1.2.6 — 2026-12-18
 
 ### Changed
