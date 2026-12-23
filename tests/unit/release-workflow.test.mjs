@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const BASE_CI_SHA = '75d55d94f2e58d570dac29bcda444b4ffa7b6efd';
+const BASE_CI_SHA = '38ddab065c72a86abb85ebf9d88404fc95e257aa';
 const SHARED_PIN = /^nocoo\/base-ci\/\.github\/workflows\/deploy-worker\.yml@[a-f0-9]{40}$/;
 const SHA40 = /[a-f0-9]{40}/;
 
