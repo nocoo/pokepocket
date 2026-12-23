@@ -60,7 +60,7 @@
     "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
     "miniflare": "5.20261208.1",
-    "vite": "8.4.2"
+    "vite": "8.4.5"
   },
   "license": "MIT",
   "repository": {
