@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.8 — 2026-12-29
+
+### Changed
+
+- Align `/api/live` with `system1-live`: return explicit `Content-Type: application/json; charset=utf-8`, validate required `ACCESS_TEAM` and `ACCESS_AUD` configuration in non-local mode (returning `503` `status: "down"` with `console.error` when missing), preserve all security and Access headers, and add unit tests for missing Access configuration and response headers.
+
 ## v1.2.7 — 2026-12-19
 
 ### Changed

@@ -1,7 +1,7 @@
 {
   "name": "pokepocket",
   "private": true,
-  "version": "1.2.7",
+  "version": "1.2.8",
   "type": "module",
   "packageManager": "bun@1.5.0",
   "engines": {
