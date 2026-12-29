@@ -175,15 +175,53 @@ describe('Cloudflare Access protects the whole Worker', () => {
 describe('release metadata', () => {
   it('exposes only status and the package version from the public liveness endpoint', async () => {
     const { env, assetFetch } = environment();
-    const response = await worker.fetch(request('/api/live'), env);
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: 'ok', version: APP_VERSION });
-    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
-    expect(assetFetch).not.toHaveBeenCalled();
-    const head = await worker.fetch(request('/api/live', undefined, 'HEAD'), env);
-    expect(head.status).toBe(200);
-    expect(await head.text()).toBe('');
-    expect((await worker.fetch(request('/api/live', undefined, 'POST'), env)).status).toBe(405);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const response = await worker.fetch(request('/api/live'), env);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
+      expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+      expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive');
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+      expect(await response.json()).toEqual({ status: 'ok', version: APP_VERSION });
+      expect(assetFetch).not.toHaveBeenCalled();
+      expect(logSpy).not.toHaveBeenCalled();
+      expect(infoSpy).not.toHaveBeenCalled();
+      expect(errorSpy).not.toHaveBeenCalled();
+      const head = await worker.fetch(request('/api/live', undefined, 'HEAD'), env);
+      expect(head.status).toBe(200);
+      expect(await head.text()).toBe('');
+      expect((await worker.fetch(request('/api/live', undefined, 'POST'), env)).status).toBe(405);
+    } finally {
+      logSpy.mockRestore();
+      infoSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('returns 503 down on /api/live when required Access configuration is missing or invalid', async () => {
+    const { env: baseEnv, assetFetch } = environment();
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      for (const badEnv of [
+        { ...baseEnv, ACCESS_TEAM: 'wrong-team' } as unknown as Env,
+        { ...baseEnv, ACCESS_AUD: '' } as unknown as Env,
+      ]) {
+        const response = await worker.fetch(request('/api/live'), badEnv);
+        expect(response.status).toBe(503);
+        expect(response.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
+        expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+        expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive');
+        expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+        expect(await response.json()).toEqual({ status: 'down', version: APP_VERSION });
+      }
+      expect(errorSpy).toHaveBeenCalledTimes(2);
+      expect(assetFetch).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it('reports the same version in the authenticated runtime API', async () => {

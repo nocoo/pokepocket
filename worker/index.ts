@@ -12,7 +12,11 @@ const keys = createRemoteJWKSet(new URL(`${issuer}/cdn-cgi/access/certs`));
 function json(data: unknown, status = 200, headers?: Record<string, string>) {
   return Response.json(data, {
     status,
-    headers: { 'Cache-Control': 'no-store', ...headers },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...headers,
+    },
   });
 }
 
@@ -49,7 +53,11 @@ export const PRODUCTION_API_ROUTES: ReadonlyMap<string, RouteHandler> = new Map<
 >([
   [
     '/api/live',
-    () => {
+    (_request, env, { localDevelopment }) => {
+      if (!localDevelopment && (env.ACCESS_TEAM !== 'nocoo' || !env.ACCESS_AUD)) {
+        console.error('live_check_missing_config', 'ACCESS_TEAM/ACCESS_AUD');
+        return json({ status: 'down', version: APP_VERSION }, 503);
+      }
       return json({ status: 'ok', version: APP_VERSION });
     },
   ],

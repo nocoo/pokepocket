@@ -12,7 +12,7 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [Native FS](docs/05-nativ
 ## Invariants
 
 - Never commit or ship ROMs, saves, or snapshots; `bun run build` and `bun run check:distribution` must fail if any exist in `public/` or `.cloudflare/output/`.
-- Prod Worker serves no ROM routes, emulation, or save DBs (`GET /api/live` only public API); keep `workers.dev` and `preview_urls` `false`.
+- Prod Worker serves no ROM routes, emulation, or save DBs (`GET /api/live` only public API); keep `workers.dev` and `preview_urls` `false`. For `/api/live` and monitoring setup, use `system1-live`.
 - Access issuer/team is hardcoded `nocoo` (env cannot move it); ROMs, saves, and snapshots stay in IndexedDB (SHA-256 keyed, no D1).
 - Keep viewmodels DOM-free and Worker routes thin; mGBA `fd_sync` stays synchronous on MEMFS ([Native FS](docs/05-native-filesystem.md)).
 - `package.json` `"version"` (`X.Y.Z`, shown `vX.Y.Z`) is canonical; run `bun run cf:typegen` after every `cf` or `cloudflare.config.ts` update.
